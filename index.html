@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 15 – Tách Kim Loại & Tái Chế Kim Loại</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #12151c;
+    --surface2: #1a1e2a;
+    --border: #252b3b;
+    --gold: #f0a500;
+    --amber: #ff8c00;
+    --red: #e05c3a;
+    --blue: #4a9eff;
+    --green: #3ecf8e;
+    --text: #e8eaf0;
+    --muted: #7a8099;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,12,16,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand { font-family: var(--font-display); font-size: 1.1rem; color: var(--gold); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    text-decoration: none; color: var(--muted); font-size: 0.85rem;
+    font-weight: 500; transition: color .2s; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 60% 40%, rgba(240,165,0,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(255,140,0,0.05) 0%, transparent 50%);
+    padding: 6rem 2rem 4rem;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 40px);
+  }
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .hero-orb-1 { width: 500px; height: 500px; background: rgba(240,165,0,0.12); top: -100px; right: -100px; }
+  .hero-orb-2 { width: 300px; height: 300px; background: rgba(255,140,0,0.08); bottom: 50px; left: -50px; animation-delay: 2s; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:.8} 50%{transform:scale(1.1);opacity:1} }
+
+  .hero-content { position: relative; text-align: center; max-width: 800px; }
+  .hero-badge {
+    display: inline-block; background: rgba(240,165,0,0.12); border: 1px solid rgba(240,165,0,0.3);
+    color: var(--gold); font-size: 0.75rem; letter-spacing: .12em; text-transform: uppercase;
+    padding: .35rem 1rem; border-radius: 999px; margin-bottom: 1.5rem;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-family: var(--font-display); font-size: clamp(2.5rem,6vw,5rem);
+    font-weight: 900; line-height: 1.1; margin-bottom: 1.2rem;
+    background: linear-gradient(135deg, #fff 0%, var(--gold) 50%, var(--amber) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 520px; margin: 0 auto 2.5rem; }
+  .hero-pills { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+  .hero-pill {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    padding: .5rem 1.2rem; font-size: .82rem; font-weight: 500; color: var(--muted);
+    transition: all .2s;
+  }
+  .hero-pill:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-scroll { margin-top: 3rem; }
+  .hero-scroll span { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); display: block; margin-bottom: .5rem; }
+  .scroll-line { width: 1px; height: 50px; background: linear-gradient(to bottom, var(--gold), transparent); margin: 0 auto; animation: scrolldown 2s ease infinite; }
+  @keyframes scrolldown { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .15em;
+    color: var(--gold); font-weight: 600; margin-bottom: .75rem;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(1.8rem,4vw,2.8rem);
+    font-weight: 700; margin-bottom: 1rem; line-height: 1.15;
+  }
+  .section-desc { color: var(--muted); max-width: 600px; margin-bottom: 3rem; }
+
+  /* TRANG THAI TU NHIEN */
+  .nature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1.5rem; }
+  .nature-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.75rem; position: relative; overflow: hidden; transition: transform .25s, border-color .25s;
+  }
+  .nature-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(240,165,0,0.06), transparent);
+    opacity: 0; transition: opacity .25s;
+  }
+  .nature-card:hover { transform: translateY(-4px); border-color: rgba(240,165,0,0.4); }
+  .nature-card:hover::before { opacity: 1; }
+  .card-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .nature-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; color: var(--gold); }
+  .nature-card p { font-size: .88rem; color: var(--muted); }
+
+  /* METHODS */
+  .methods-divider { width: 100%; height: 1px; background: var(--border); margin-bottom: 3rem; }
+  .method-tabs { display: flex; gap: .5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: .6rem 1.4rem; border-radius: 999px; font-family: var(--font-body); font-size: .85rem;
+    font-weight: 500; cursor: pointer; transition: all .2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: var(--gold); border-color: var(--gold); color: #000; font-weight: 600;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadein .3s ease; }
+  @keyframes fadein { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .method-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 2rem;
+  }
+  .method-box h3 { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 1rem; }
+  .method-box p { color: var(--muted); font-size: .9rem; margin-bottom: 1.2rem; }
+  .eq-list { display: flex; flex-direction: column; gap: .75rem; }
+  .eq-item {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: .85rem 1.2rem; display: flex; align-items: center; gap: 1rem;
+  }
+  .eq-label {
+    background: rgba(240,165,0,0.12); border: 1px solid rgba(240,165,0,0.25);
+    color: var(--gold); font-size: .7rem; font-weight: 700; padding: .2rem .6rem;
+    border-radius: 6px; white-space: nowrap; letter-spacing: .04em;
+  }
+  .eq-formula { font-family: var(--font-mono); font-size: .88rem; color: var(--text); flex: 1; }
+  .eq-formula sub { font-size: .7em; }
+  .method-note {
+    margin-top: 1.2rem; padding: 1rem; border-left: 3px solid var(--gold);
+    background: rgba(240,165,0,0.05); border-radius: 0 8px 8px 0;
+    font-size: .85rem; color: var(--muted);
+  }
+  .method-note strong { color: var(--text); }
+
+  /* QUANG TABLE */
+  .ore-table {
+    width: 100%; border-collapse: collapse; margin-top: 2rem;
+    border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .ore-table th {
+    background: var(--surface2); padding: .9rem 1.2rem; text-align: left;
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+    font-weight: 600; border-bottom: 1px solid var(--border);
+  }
+  .ore-table td {
+    padding: .9rem 1.2rem; border-bottom: 1px solid rgba(37,43,59,0.6);
+    font-size: .88rem;
+  }
+  .ore-table tr:last-child td { border-bottom: none; }
+  .ore-table tr:hover td { background: var(--surface2); }
+  .ore-name { font-family: var(--font-mono); color: var(--blue); }
+  .ore-metal { color: var(--gold); font-weight: 600; }
+
+  /* TAI CHE */
+  .recycle-flow {
+    display: flex; gap: 0; align-items: stretch;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; flex-wrap: wrap;
+  }
+  .flow-step {
+    flex: 1; min-width: 140px; padding: 1.75rem 1.25rem;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '→'; position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+    color: var(--gold); font-size: 1.2rem; z-index: 1;
+  }
+  .flow-step:not(:last-child) { border-right: 1px solid var(--border); }
+  .flow-icon { font-size: 1.8rem; margin-bottom: .75rem; }
+  .flow-step h4 { font-size: .85rem; font-weight: 600; color: var(--gold); margin-bottom: .3rem; }
+  .flow-step p { font-size: .78rem; color: var(--muted); }
+
+  .recycle-benefits {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 1rem; margin-top: 2rem;
+  }
+  .benefit-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.25rem; text-align: center;
+  }
+  .benefit-num { font-family: var(--font-display); font-size: 2.2rem; color: var(--green); font-weight: 700; }
+  .benefit-desc { font-size: .8rem; color: var(--muted); margin-top: .25rem; }
+
+  /* =================== MINIGAME =================== */
+  #minigame {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 2.5rem; margin: 0 auto; max-width: 900px;
+  }
+
+  .game-header { text-align: center; margin-bottom: 2rem; }
+  .game-title { font-family: var(--font-display); font-size: 1.8rem; color: var(--gold); margin-bottom: .4rem; }
+  .game-desc { font-size: .9rem; color: var(--muted); }
+
+  .game-stats { display: flex; gap: 1.5rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; }
+  .stat-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: .6rem 1.4rem; text-align: center;
+  }
+  .stat-val { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; }
+  .stat-val.score-val { color: var(--green); }
+  .stat-val.combo-val { color: var(--gold); }
+  .stat-val.total-val { color: var(--blue); }
+  .stat-lbl { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+  .game-mode-tabs { display: flex; gap: .5rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; }
+  .mode-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+    padding: .5rem 1.2rem; border-radius: 999px; cursor: pointer; font-family: var(--font-body);
+    font-size: .82rem; font-weight: 500; transition: all .2s;
+  }
+  .mode-btn.active { background: var(--gold); border-color: var(--gold); color: #000; font-weight: 700; }
+
+  /* GAME AREA */
+  .game-area { min-height: 220px; }
+
+  /* Mode 1: Chọn phương pháp */
+  .q-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.75rem; text-align: center; margin-bottom: 1.5rem;
+  }
+  .q-tag {
+    display: inline-block; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted); margin-bottom: .8rem; font-weight: 600;
+  }
+  .q-equation {
+    font-family: var(--font-mono); font-size: clamp(.9rem,2.5vw,1.15rem);
+    color: var(--text); margin-bottom: .5rem; line-height: 1.6;
+  }
+  .q-equation .blank {
+    display: inline-block;
+    min-width: 90px; border-bottom: 2px solid var(--gold);
+    color: var(--gold); font-weight: 700; padding: 0 .4rem;
+    animation: blink 1.5s ease infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .q-hint { font-size: .8rem; color: var(--muted); margin-top: .5rem; font-style: italic; }
+
+  .choices-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+  .choice-btn {
+    background: var(--surface2); border: 2px solid var(--border); border-radius: 10px;
+    padding: .9rem; font-family: var(--font-body); font-size: .88rem; font-weight: 500;
+    color: var(--text); cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); background: rgba(240,165,0,0.06); }
+  .choice-btn.correct { border-color: var(--green); background: rgba(62,207,142,0.1); color: var(--green); }
+  .choice-btn.wrong { border-color: var(--red); background: rgba(224,92,58,0.1); color: var(--red); }
+  .choice-btn:disabled { cursor: not-allowed; }
+
+  /* Mode 2: Ghép vế */
+  .match-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .match-col h4 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .75rem; font-weight: 600; text-align: center; }
+  .match-items { display: flex; flex-direction: column; gap: .6rem; }
+  .match-item {
+    background: var(--surface2); border: 2px solid var(--border); border-radius: 10px;
+    padding: .8rem 1rem; font-family: var(--font-mono); font-size: .82rem; cursor: pointer;
+    transition: all .2s; text-align: center;
+  }
+  .match-item:hover:not(.matched):not(.wrong-match) { border-color: var(--gold); color: var(--gold); }
+  .match-item.selected { border-color: var(--blue); color: var(--blue); background: rgba(74,158,255,0.08); }
+  .match-item.matched { border-color: var(--green); color: var(--green); background: rgba(62,207,142,0.08); cursor: default; }
+  .match-item.wrong-match { border-color: var(--red); animation: shake .3s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  /* Mode 3: Điền hệ số */
+  .coeff-container { text-align: center; }
+  .coeff-equation {
+    font-family: var(--font-mono); font-size: clamp(1rem,3vw,1.3rem);
+    color: var(--text); margin-bottom: 2rem; line-height: 2;
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .3rem;
+  }
+  .coeff-input {
+    display: inline-block; width: 50px; height: 40px; border: 2px solid var(--gold);
+    background: rgba(240,165,0,0.08); border-radius: 8px; text-align: center;
+    font-family: var(--font-mono); font-size: 1.1rem; color: var(--gold); font-weight: 700;
+    outline: none;
+  }
+  .coeff-input:focus { background: rgba(240,165,0,0.15); }
+  .coeff-input.correct-c { border-color: var(--green); background: rgba(62,207,142,0.1); color: var(--green); }
+  .coeff-input.wrong-c { border-color: var(--red); background: rgba(224,92,58,0.1); color: var(--red); }
+  .coeff-species { color: var(--text); }
+  .coeff-plus { color: var(--muted); margin: 0 .2rem; }
+  .coeff-arrow { color: var(--gold); margin: 0 .5rem; font-size: 1.2rem; }
+  .coeff-cond { vertical-align: super; font-size: .65em; color: var(--muted); }
+
+  /* Feedback & controls */
+  .feedback-box {
+    border-radius: 10px; padding: 1rem 1.4rem; font-size: .9rem; font-weight: 500;
+    text-align: center; margin-bottom: 1.5rem; display: none;
+  }
+  .feedback-box.show { display: block; animation: fadein .3s ease; }
+  .feedback-box.correct-fb { background: rgba(62,207,142,0.12); border: 1px solid var(--green); color: var(--green); }
+  .feedback-box.wrong-fb { background: rgba(224,92,58,0.12); border: 1px solid var(--red); color: var(--red); }
+
+  .game-controls { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: #000; font-family: var(--font-body); font-size: .9rem;
+    font-weight: 700; padding: .75rem 2rem; border: none; border-radius: 999px; cursor: pointer;
+    transition: all .2s; letter-spacing: .03em;
+  }
+  .btn-primary:hover { background: var(--amber); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; color: var(--muted); font-family: var(--font-body); font-size: .9rem;
+    font-weight: 500; padding: .75rem 2rem; border: 1px solid var(--border); border-radius: 999px;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+  .progress-bar {
+    width: 100%; height: 4px; background: var(--border); border-radius: 999px; margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(to right, var(--gold), var(--amber));
+    border-radius: 999px; transition: width .4s ease;
+  }
+
+  .celebration {
+    font-size: 2rem; text-align: center; padding: 1rem;
+    animation: bounce .5s ease infinite alternate;
+    display: none;
+  }
+  @keyframes bounce { from{transform:scale(1)} to{transform:scale(1.1)} }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border); text-align: center; padding: 2rem;
+    font-size: .82rem; color: var(--muted);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .match-container { grid-template-columns: 1fr; }
+    .flow-step:not(:last-child)::after { display: none; }
+    .flow-step:not(:last-child) { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+
+  .highlight { color: var(--gold); font-weight: 600; }
+  .tag-nhiet { color: var(--red); }
+  .tag-thuy { color: var(--blue); }
+  .tag-dien { color: var(--amber); }
+
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">⚗ Hóa 12 · Bài 15</div>
+  <div class="nav-links">
+    <a href="#nature">Tự nhiên</a>
+    <a href="#methods">Phương pháp</a>
+    <a href="#recycle">Tái chế</a>
+    <a href="#minigame">🎮 Luyện tập</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Hóa Học 12 · Bài 15</div>
+    <h1>Tách Kim Loại<br>& Tái Chế Kim Loại</h1>
+    <p class="hero-sub">Khám phá các phương pháp tách kim loại từ quặng và vai trò của tái chế trong bảo vệ môi trường.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">⚡ Điện phân</span>
+      <span class="hero-pill">🔥 Nhiệt luyện</span>
+      <span class="hero-pill">💧 Thủy luyện</span>
+      <span class="hero-pill">♻️ Tái chế</span>
+    </div>
+    <div class="hero-scroll">
+      <span>Cuộn xuống</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRẠNG THÁI TỰ NHIÊN -->
+<section id="nature">
+  <div class="reveal">
+    <div class="section-label">Phần I</div>
+    <h2 class="section-title">Trạng Thái Tự Nhiên<br>Của Kim Loại</h2>
+    <p class="section-desc">Kim loại tồn tại trong tự nhiên ở nhiều dạng khác nhau, phụ thuộc vào mức độ hoạt động hóa học.</p>
+  </div>
+  <div class="nature-grid reveal">
+    <div class="nature-card">
+      <div class="card-icon">🪨</div>
+      <h3>Dạng hợp chất</h3>
+      <p>Hầu hết kim loại tồn tại dưới dạng oxide, sulfide, carbonate, silicate,... trong vỏ Trái Đất. Ví dụ: Fe₂O₃, FeS₂, NaCl, Al₂O₃...</p>
+    </div>
+    <div class="nature-card">
+      <div class="card-icon">✨</div>
+      <h3>Dạng đơn chất</h3>
+      <p>Một số kim loại quý (Au, Pt...) tồn tại ở dạng tự do vì kém hoạt động, không bị oxi hóa trong không khí hay nước.</p>
+    </div>
+    <div class="nature-card">
+      <div class="card-icon">🏔️</div>
+      <h3>Quặng kim loại</h3>
+      <p>Khoáng vật chứa hàm lượng kim loại đủ lớn để khai thác kinh tế. Ví dụ: quặng sắt hematite (Fe₂O₃), quặng đồng chalcopyrite (CuFeS₂).</p>
+    </div>
+    <div class="nature-card">
+      <div class="card-icon">🌊</div>
+      <h3>Trong nước & sinh vật</h3>
+      <p>Na⁺, Mg²⁺, Ca²⁺,... trong nước biển và nước ngầm. Calcium trong xương, Potassium trong tế bào thực vật.</p>
+    </div>
+  </div>
+
+  <table class="ore-table reveal" style="margin-top:3rem">
+    <thead>
+      <tr>
+        <th>Kim loại</th>
+        <th>Tên quặng</th>
+        <th>Thành phần chính</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="ore-metal">Nhôm (Al)</td><td>Bauxite</td><td class="ore-name">Al₂O₃·2H₂O</td></tr>
+      <tr><td class="ore-metal">Sắt (Fe)</td><td>Hematite / Pyrite</td><td class="ore-name">Fe₂O₃ / FeS₂</td></tr>
+      <tr><td class="ore-metal">Natri (Na)</td><td>Halite</td><td class="ore-name">NaCl</td></tr>
+      <tr><td class="ore-metal">Kẽm (Zn)</td><td>Sphalerite</td><td class="ore-name">ZnS</td></tr>
+      <tr><td class="ore-metal">Đồng (Cu)</td><td>Chalcopyrite</td><td class="ore-name">CuFeS₂</td></tr>
+      <tr><td class="ore-metal">Magie (Mg)</td><td>Dolomite</td><td class="ore-name">MgCO₃</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- PHƯƠNG PHÁP TÁCH -->
+<section id="methods" style="padding-top:0">
+  <div class="reveal">
+    <div class="section-label">Phần II</div>
+    <h2 class="section-title">Phương Pháp Tách Kim Loại</h2>
+    <p class="section-desc">Ba phương pháp chính được áp dụng tùy vào mức độ hoạt động hóa học của kim loại.</p>
+  </div>
+
+  <div class="method-tabs reveal">
+    <button class="tab-btn active" onclick="showTab('nhiet')">🔥 Nhiệt luyện</button>
+    <button class="tab-btn" onclick="showTab('thuy')">💧 Thủy luyện</button>
+    <button class="tab-btn" onclick="showTab('dien')">⚡ Điện phân</button>
+  </div>
+
+  <div id="tab-nhiet" class="tab-content active">
+    <div class="method-box">
+      <h3 style="color:var(--red)">🔥 Phương pháp Nhiệt Luyện</h3>
+      <p><strong style="color:var(--text)">Áp dụng cho:</strong> Kim loại hoạt động trung bình và yếu như Zn, Fe, Sn, Pb, Cu,... (sau nhôm trong dãy hoạt động).</p>
+      <p><strong style="color:var(--text)">Nguyên tắc:</strong> Dùng chất khử mạnh (C, CO, H₂, Al) khử oxit kim loại ở nhiệt độ cao.</p>
+      <div class="eq-list">
+        <div class="eq-item">
+          <span class="eq-label">VD 1</span>
+          <span class="eq-formula">Fe₂O₃(s) + 3CO(g) → 2Fe(l) + 3CO₂(g)</span>
+        </div>
+        <div class="eq-item">
+          <span class="eq-label">VD 2</span>
+          <span class="eq-formula">ZnO(s) + C(s) → Zn(g) + CO(g)&nbsp;&nbsp;<sup>t°</sup></span>
+        </div>
+        <div class="eq-item">
+          <span class="eq-label">VD 3</span>
+          <span class="eq-formula">Fe₂O₃(s) + 2Al(s) → Al₂O₃(s) + 2Fe(l)&nbsp;&nbsp;<sup>t°</sup></span>
+        </div>
+      </div>
+      <div class="method-note">
+        <strong>Lưu ý:</strong> Sau phản ứng, làm nguội, bơi kém ngưng tụ thành kẽm ở thể lỏng hoặc rắn. Phương pháp nhiệt luyện không áp dụng cho kim loại mạnh (Na, K, Ca, Mg, Al).
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-thuy" class="tab-content">
+    <div class="method-box">
+      <h3 style="color:var(--blue)">💧 Phương pháp Thủy Luyện</h3>
+      <p><strong style="color:var(--text)">Áp dụng cho:</strong> Kim loại hoạt động yếu như Cu, Ag, Au,... Dùng dung dịch thích hợp để hòa tan quặng, sau đó dùng kim loại mạnh hơn để đẩy kim loại cần tách ra.</p>
+      <p><strong style="color:var(--text)">Nguyên tắc:</strong> Dùng kim loại mạnh hơn đẩy kim loại cần thu khỏi dung dịch muối.</p>
+      <div class="eq-list">
+        <div class="eq-item">
+          <span class="eq-label">VD 1</span>
+          <span class="eq-formula">Fe(s) + CuSO₄(aq) → Cu(s) + FeSO₄(aq)</span>
+        </div>
+        <div class="eq-item">
+          <span class="eq-label">VD 2</span>
+          <span class="eq-formula">Zn(s) + CuSO₄(aq) → Cu(s) + ZnSO₄(aq)</span>
+        </div>
+        <div class="eq-item">
+          <span class="eq-label">VD 3</span>
+          <span class="eq-formula">Cu + 2AgNO₃(aq) → Cu(NO₃)₂(aq) + 2Ag(s)</span>
+        </div>
+      </div>
+      <div class="method-note">
+        <strong>Cơ chế:</strong> Phản ứng oxi hóa – khử. Kim loại mạnh hơn (Fe, Zn, Cu) đóng vai trò chất khử, ion kim loại yếu hơn (Cu²⁺, Ag⁺) bị khử thành kim loại tự do.
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-dien" class="tab-content">
+    <div class="method-box">
+      <h3 style="color:var(--amber)">⚡ Phương pháp Điện Phân</h3>
+      <p><strong style="color:var(--text)">Áp dụng cho:</strong> <em>Điện phân nóng chảy</em> dùng cho kim loại mạnh (Na, Mg, Ca, Al). <em>Điện phân dung dịch</em> dùng cho kim loại yếu hơn (Cu, Ag, Au...).</p>
+      <p><strong style="color:var(--text)">Nguyên tắc:</strong> Dùng dòng điện một chiều để thực hiện phản ứng oxi hóa – khử không tự xảy ra.</p>
+      <div class="eq-list">
+        <div class="eq-item">
+          <span class="eq-label">Nóng chảy 1</span>
+          <span class="eq-formula">2NaCl(l) → 2Na(l) + Cl₂(g)&nbsp;&nbsp;<sup>đpnc</sup></span>
+        </div>
+        <div class="eq-item">
+          <span class="eq-label">Nóng chảy 2</span>
+          <span class="eq-formula">2MgCl₂(l) → 2Mg(l) + 2Cl₂(g)&nbsp;&nbsp;<sup>đpnc</sup></span>
+        </div>
+        <div class="eq-item">
+          <span class="eq-label">Nóng chảy 3</span>
+          <span class="eq-formula">2Al₂O₃(l) → 4Al(l) + 3O₂(g)&nbsp;&nbsp;<sup>đpnc</sup></span>
+        </div>
+        <div class="eq-item">
+          <span class="eq-label">Dung dịch</span>
+          <span class="eq-formula">CuSO₄(aq) + H₂O → Cu(s) + O₂(g) + H₂SO₄&nbsp;<sup>đpdd</sup></span>
+        </div>
+      </div>
+      <div class="method-note">
+        <strong>Vị trí điện cực:</strong> Cathode (−): xảy ra khử ion kim loại → Kim loại. Anode (+): xảy ra oxi hóa → Cl₂, O₂ thoát ra.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TÁI CHẾ -->
+<section id="recycle">
+  <div class="reveal">
+    <div class="section-label">Phần III</div>
+    <h2 class="section-title">Tái Chế Kim Loại</h2>
+    <p class="section-desc">Quá trình thu hồi và xử lý kim loại từ phế liệu để tái sử dụng, giảm thiểu khai thác tài nguyên.</p>
+  </div>
+
+  <div class="recycle-flow reveal">
+    <div class="flow-step">
+      <div class="flow-icon">🗂️</div>
+      <h4>Thu gom & Phân loại</h4>
+      <p>Phân loại phế liệu theo loại kim loại</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🔬</div>
+      <h4>Nghiên cứu & Bảo nhỏ</h4>
+      <p>Phân tích thành phần, loại bỏ tạp chất</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🔥</div>
+      <h4>Luyện kim</h4>
+      <p>Nấu chảy, tinh luyện theo phương pháp phù hợp</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🏗️</div>
+      <h4>Tạo vật liệu</h4>
+      <p>Đúc, cán, kéo thành sản phẩm mới</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🚚</div>
+      <h4>Vận chuyển</h4>
+      <p>Phân phối đến nhà máy sản xuất</p>
+    </div>
+  </div>
+
+  <div class="recycle-benefits reveal">
+    <div class="benefit-card">
+      <div class="benefit-num">95%</div>
+      <div class="benefit-desc">Tiết kiệm năng lượng khi tái chế nhôm so với sản xuất mới</div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-num">↓CO₂</div>
+      <div class="benefit-desc">Giảm phát thải khí nhà kính đáng kể</div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-num">♾️</div>
+      <div class="benefit-desc">Kim loại có thể tái chế nhiều lần mà không mất chất lượng</div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-num">🌱</div>
+      <div class="benefit-desc">Bảo tồn tài nguyên thiên nhiên và giảm ô nhiễm môi trường</div>
+    </div>
+  </div>
+</section>
+
+<!-- MINIGAME -->
+<section id="minigame" style="padding-bottom: 6rem">
+  <div class="reveal">
+    <div class="section-label">Luyện Tập Tương Tác</div>
+    <h2 class="section-title" style="margin-bottom:2.5rem">🎮 Minigame Hóa Học</h2>
+  </div>
+
+  <div id="minigame" class="reveal">
+    <div class="game-header">
+      <div class="game-title">Luyện Tập Phương Trình Kim Loại</div>
+      <div class="game-desc">Chọn chế độ chơi và thử sức với các câu hỏi ngẫu nhiên!</div>
+    </div>
+
+    <div class="game-stats">
+      <div class="stat-box"><div class="stat-val score-val" id="scoreVal">0</div><div class="stat-lbl">Điểm</div></div>
+      <div class="stat-box"><div class="stat-val combo-val" id="comboVal">0</div><div class="stat-lbl">Combo 🔥</div></div>
+      <div class="stat-box"><div class="stat-val total-val" id="totalVal">0</div><div class="stat-lbl">Đã trả lời</div></div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <div class="game-mode-tabs">
+      <button class="mode-btn active" onclick="setMode('method')">🔍 Nhận biết phương pháp</button>
+      <button class="mode-btn" onclick="setMode('match')">🔗 Ghép phương trình</button>
+      <button class="mode-btn" onclick="setMode('coeff')">🔢 Điền hệ số</button>
+    </div>
+
+    <div class="game-area" id="gameArea"></div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+    <div class="celebration" id="celebration">🎉 Xuất sắc! +10 điểm 🎉</div>
+
+    <div class="game-controls">
+      <button class="btn-primary" id="checkBtn" onclick="checkAnswer()">Kiểm tra ✓</button>
+      <button class="btn-secondary" onclick="nextQuestion()">Câu tiếp theo →</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Hóa Học 12 · Bài 15: Tách Kim Loại và Tái Chế Kim Loại · Giáo trình THPT</p>
+</footer>
+
+<script>
+// =================== TAB METHODS ===================
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// =================== SCROLL REVEAL ===================
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// =================== MINIGAME ===================
+let mode = 'method';
+let score = 0, combo = 0, total = 0;
+let currentQ = null, answered = false;
+let selectedLeft = null, selectedRight = null;
+
+// DATA
+const methodQuestions = [
+  { eq: "Fe₂O₃(s) + 3CO(g) → 2Fe(l) + 3CO₂(g)", answer: "Nhiệt luyện", hint: "Dùng CO khử oxit sắt ở nhiệt độ cao" },
+  { eq: "Fe(s) + CuSO₄(aq) → Cu(s) + FeSO₄(aq)", answer: "Thủy luyện", hint: "Kim loại mạnh đẩy kim loại yếu ra khỏi dung dịch muối" },
+  { eq: "2NaCl(l) → 2Na(l) + Cl₂(g)", answer: "Điện phân nóng chảy", hint: "Na là kim loại rất mạnh, phải điện phân muối nóng chảy" },
+  { eq: "2MgCl₂(l) → 2Mg(l) + 2Cl₂(g)", answer: "Điện phân nóng chảy", hint: "Mg là kim loại mạnh, điện phân MgCl₂ nóng chảy" },
+  { eq: "Cu + 2AgNO₃(aq) → Cu(NO₃)₂(aq) + 2Ag(s)", answer: "Thủy luyện", hint: "Cu đẩy Ag ra khỏi dung dịch muối bạc" },
+  { eq: "ZnO(s) + C(s) → Zn(g) + CO(g)", answer: "Nhiệt luyện", hint: "C khử ZnO ở nhiệt độ cao" },
+  { eq: "2Al₂O₃(l) → 4Al(l) + 3O₂(g)", answer: "Điện phân nóng chảy", hint: "Al là kim loại mạnh, điện phân Al₂O₃ nóng chảy (Hall-Héroult)" },
+  { eq: "Fe₂O₃(s) + 2Al(s) → Al₂O₃(s) + 2Fe(l)", answer: "Nhiệt luyện", hint: "Phản ứng nhiệt nhôm - Al khử Fe₂O₃" },
+  { eq: "Zn(s) + CuSO₄(aq) → Cu(s) + ZnSO₄(aq)", answer: "Thủy luyện", hint: "Zn hoạt động hơn Cu, đẩy Cu ra khỏi dung dịch muối" },
+  { eq: "2MgCl₂(l) đpnc→ 2Mg + 2Cl₂(g)", answer: "Điện phân nóng chảy", hint: "Điện phân muối Mg nóng chảy" },
+];
+const methodChoices = ["Nhiệt luyện","Thủy luyện","Điện phân nóng chảy","Điện phân dung dịch"];
+
+const matchData = [
+  { left: "Fe₂O₃ + 3CO →", right: "2Fe + 3CO₂" },
+  { left: "Fe + CuSO₄ →", right: "Cu + FeSO₄" },
+  { left: "2NaCl(l) →", right: "2Na + Cl₂↑" },
+  { left: "ZnO + C →", right: "Zn + CO" },
+  { left: "Cu + 2AgNO₃ →", right: "Cu(NO₃)₂ + 2Ag" },
+  { left: "2Al₂O₃(l) →", right: "4Al + 3O₂↑" },
+  { left: "2MgCl₂(l) →", right: "2Mg + 2Cl₂↑" },
+  { left: "Fe₂O₃ + 2Al →", right: "Al₂O₃ + 2Fe" },
+];
+
+const coeffQuestions = [
+  { template: ["__Fe₂O₃","__CO","__Fe","__CO₂"], answers:[1,3,2,3], display:"_Fe₂O₃ + _CO → _Fe + _CO₂" },
+  { template: ["__NaCl","__Na","__Cl₂"], answers:[2,2,1], display:"_NaCl(l) → _Na + _Cl₂↑" },
+  { template: ["__Al₂O₃","__Al","__O₂"], answers:[2,4,3], display:"_Al₂O₃(l) → _Al + _O₂↑" },
+  { template: ["__Fe₂O₃","__Al","__Al₂O₃","__Fe"], answers:[1,2,1,2], display:"_Fe₂O₃ + _Al → _Al₂O₃ + _Fe" },
+  { template: ["__MgCl₂","__Mg","__Cl₂"], answers:[2,2,2], display:"_MgCl₂(l) → _Mg + _Cl₂↑" },
+  { template: ["__Cu","__AgNO₃","__Cu(NO₃)₂","__Ag"], answers:[1,2,1,2], display:"_Cu + _AgNO₃ → _Cu(NO₃)₂ + _Ag" },
+];
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  resetFeedback();
+  nextQuestion();
+}
+
+function updateStats() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('comboVal').textContent = combo;
+  document.getElementById('totalVal').textContent = total;
+  document.getElementById('progressFill').style.width = Math.min(100, total*5)+'%';
+}
+
+function showFeedback(correct, msg) {
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box show ' + (correct ? 'correct-fb' : 'wrong-fb');
+  fb.textContent = msg;
+  if(correct) {
+    const cel = document.getElementById('celebration');
+    cel.style.display = 'block';
+    setTimeout(()=>cel.style.display='none', 1200);
+  }
+}
+
+function resetFeedback() {
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('celebration').style.display='none';
+  answered = false;
+  selectedLeft = null; selectedRight = null;
+}
+
+// ===== MODE 1: Chọn phương pháp =====
+function renderMethodQ() {
+  const q = methodQuestions[Math.floor(Math.random()*methodQuestions.length)];
+  currentQ = q;
+  const choices = [...new Set([q.answer, ...methodChoices])].sort(()=>Math.random()-.5).slice(0,4);
+  if(!choices.includes(q.answer)) choices[0] = q.answer;
+  choices.sort(()=>Math.random()-.5);
+
+  let html = `<div class="q-card">
+    <div class="q-tag">Phương pháp nào được dùng?</div>
+    <div class="q-equation">${q.eq}</div>
+    <div class="q-hint">💡 ${q.hint}</div>
+  </div>
+  <div class="choices-grid">`;
+  choices.forEach(c=>{
+    html += `<button class="choice-btn" onclick="selectMethod(this,'${c}')">${c}</button>`;
+  });
+  html += `</div>`;
+  document.getElementById('gameArea').innerHTML = html;
+}
+
+function selectMethod(btn, choice) {
+  if(answered) return;
+  answered = true;
+  total++;
+  document.querySelectorAll('.choice-btn').forEach(b=>{ b.disabled=true; });
+  if(choice === currentQ.answer) {
+    btn.classList.add('correct');
+    combo++; score += 10 + combo*2;
+    showFeedback(true, `✅ Chính xác! "${choice}" — Combo: ${combo}🔥`);
+  } else {
+    btn.classList.add('wrong');
+    combo = 0;
+    // highlight correct
+    document.querySelectorAll('.choice-btn').forEach(b=>{
+      if(b.textContent===currentQ.answer) b.classList.add('correct');
+    });
+    showFeedback(false, `❌ Sai rồi! Đáp án đúng là: "${currentQ.answer}"`);
+  }
+  updateStats();
+}
+
+// ===== MODE 2: Ghép phương trình =====
+let matchState = { pairs: [], selected: null, matched: [], wrong: 0 };
+
+function renderMatchQ() {
+  // pick 4 random pairs
+  const shuffled = [...matchData].sort(()=>Math.random()-.5).slice(0,4);
+  const rights = shuffled.map(p=>p.right).sort(()=>Math.random()-.5);
+  matchState = { pairs: shuffled, selected: null, matched: [], wrong: 0, rights };
+
+  let html = `<div style="margin-bottom:.75rem;font-size:.85rem;color:var(--muted);text-align:center">
+    Nhấn vào vế trái, sau đó nhấn vào vế phải tương ứng để ghép cặp ↔
+  </div>
+  <div class="match-container">
+    <div class="match-col"><h4>Vế trái (chất tham gia)</h4><div class="match-items" id="leftItems">`;
+  shuffled.forEach((p,i)=>{
+    html += `<div class="match-item" id="left-${i}" onclick="selectLeft(${i})">${p.left}</div>`;
+  });
+  html += `</div></div><div class="match-col"><h4>Vế phải (sản phẩm)</h4><div class="match-items" id="rightItems">`;
+  rights.forEach((r,i)=>{
+    html += `<div class="match-item" id="right-${i}" onclick="selectRight(${i})">${r}</div>`;
+  });
+  html += `</div></div></div>`;
+  document.getElementById('gameArea').innerHTML = html;
+  document.getElementById('checkBtn').style.display='none';
+}
+
+function selectLeft(i) {
+  if(matchState.matched.some(m=>m.li===i)) return;
+  // deselect previous
+  document.querySelectorAll('.match-item').forEach(el=>{
+    if(el.id.startsWith('left-')&&!el.classList.contains('matched')) el.classList.remove('selected');
+  });
+  matchState.selectedLeft = i;
+  document.getElementById('left-'+i).classList.add('selected');
+  tryMatch();
+}
+
+function selectRight(i) {
+  if(matchState.matched.some(m=>m.ri===i)) return;
+  document.querySelectorAll('.match-item').forEach(el=>{
+    if(el.id.startsWith('right-')&&!el.classList.contains('matched')) el.classList.remove('selected');
+  });
+  matchState.selectedRight = i;
+  document.getElementById('right-'+i).classList.add('selected');
+  tryMatch();
+}
+
+function tryMatch() {
+  if(matchState.selectedLeft === undefined || matchState.selectedLeft === null) return;
+  if(matchState.selectedRight === undefined || matchState.selectedRight === null) return;
+
+  const li = matchState.selectedLeft, ri = matchState.selectedRight;
+  const leftPair = matchState.pairs[li];
+  const rightVal = matchState.rights[ri];
+
+  const leftEl = document.getElementById('left-'+li);
+  const rightEl = document.getElementById('right-'+ri);
+
+  if(leftPair.right === rightVal) {
+    leftEl.classList.remove('selected'); leftEl.classList.add('matched');
+    rightEl.classList.remove('selected'); rightEl.classList.add('matched');
+    matchState.matched.push({li,ri});
+    combo++; score+=10+combo*2; total++;
+    updateStats();
+    if(matchState.matched.length === matchState.pairs.length) {
+      showFeedback(true, `🎊 Ghép hoàn toàn đúng! +${matchState.pairs.length*10} điểm!`);
+      document.getElementById('checkBtn').style.display='flex';
+    }
+  } else {
+    leftEl.classList.remove('selected'); rightEl.classList.remove('selected');
+    leftEl.classList.add('wrong-match'); rightEl.classList.add('wrong-match');
+    combo = 0; updateStats();
+    showFeedback(false, `❌ Cặp này không khớp! Thử lại nhé.`);
+    setTimeout(()=>{
+      leftEl.classList.remove('wrong-match'); rightEl.classList.remove('wrong-match');
+      document.getElementById('feedbackBox').className='feedback-box';
+    }, 800);
+  }
+  matchState.selectedLeft = null; matchState.selectedRight = null;
+}
+
+// ===== MODE 3: Điền hệ số =====
+let coeffQ = null;
+function renderCoeffQ() {
+  coeffQ = coeffQuestions[Math.floor(Math.random()*coeffQuestions.length)];
+  const parts = coeffQ.display.split('_');
+  let inputs = [];
+  let html = `<div class="coeff-container">
+  <div style="font-size:.85rem;color:var(--muted);text-align:center;margin-bottom:1.5rem">Điền hệ số cân bằng vào ô trống (gõ số rồi nhấn Kiểm tra)</div>
+  <div class="coeff-equation">`;
+  let inputIdx = 0;
+  parts.forEach((part, i)=>{
+    if(i>0) {
+      html+=`<input type="number" class="coeff-input" id="ci-${inputIdx}" min="1" max="9" placeholder="?">`;
+      inputs.push(inputIdx);
+      inputIdx++;
+    }
+    // replace special chars
+    html += part.replace(/\(/g,'(').replace(/\)/g,')');
+  });
+  html+=`</div></div>`;
+  document.getElementById('gameArea').innerHTML = html;
+  document.getElementById('checkBtn').style.display='';
+}
+
+function checkCoeff() {
+  let allCorrect = true;
+  coeffQ.answers.forEach((ans,i)=>{
+    const el = document.getElementById('ci-'+i);
+    if(!el) return;
+    const val = parseInt(el.value);
+    el.classList.remove('correct-c','wrong-c');
+    if(val === ans) { el.classList.add('correct-c'); }
+    else { el.classList.add('wrong-c'); allCorrect = false; }
+  });
+  answered = true; total++;
+  if(allCorrect) {
+    combo++; score+=15+combo*2;
+    showFeedback(true, `✅ Tất cả hệ số đúng! +${15+combo*2} điểm! 🔥`);
+  } else {
+    combo=0;
+    const hint = coeffQ.answers.map((a,i)=>`[${i+1}]:${a}`).join(', ');
+    showFeedback(false, `❌ Có hệ số sai! Gợi ý: ${hint}`);
+  }
+  updateStats();
+}
+
+// ===== CHECK / NEXT =====
+function checkAnswer() {
+  if(mode==='coeff') { checkCoeff(); return; }
+  if(mode==='match') { nextQuestion(); return; }
+}
+
+function nextQuestion() {
+  resetFeedback();
+  document.getElementById('checkBtn').style.display='';
+  if(mode==='method') renderMethodQ();
+  else if(mode==='match') renderMatchQ();
+  else if(mode==='coeff') renderCoeffQ();
+}
+
+// INIT
+nextQuestion();
+updateStats();
+</script>
+</body>
+</html>
